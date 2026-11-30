@@ -1,0 +1,314 @@
+---
+import Page from "@layouts/Page.astro";
+
+const charts = [
+  { key: "runs", title: "Monthly runs" },
+  { key: "downloads", title: "Monthly downloads" },
+];
+---
+
+<Page title="Usage statistics" description="How often Nextflow is downloaded and run.">
+  <h1>Usage statistics</h1>
+  <p class="mb-8">How often Nextflow is downloaded and run, updated daily.</p>
+
+  <p id="stats-error" class="hidden">
+    Could not load the statistics. The raw data is at <a class="link" href="/stats/nextflow.json">nextflow.json</a>.
+  </p>
+
+  <div id="stats" aria-busy="true">
+    <div class="tiles">
+      {["runs", "downloads"].map((key) => (
+        <>
+          <div class="tile">
+            <div class="tile-label">Total {key}</div>
+            <div class="tile-value" data-total={key}>&nbsp;</div>
+            <div class="tile-sub" data-total-sub={key}>&nbsp;</div>
+          </div>
+          <div class="tile">
+            <div class="tile-label">{key[0].toUpperCase() + key.slice(1)}, last 30 days</div>
+            <div class="tile-value" data-recent={key}>&nbsp;</div>
+            <div class="tile-sub" data-recent-sub>&nbsp;</div>
+          </div>
+        </>
+      ))}
+    </div>
+
+    {charts.map(({ key, title }) => <section class="chart-card">
+      <h2 class="h4 mt-0 mb-1">{title}</h2>
+      <p class="chart-note" data-note={key} />
+      <div class="chart" data-chart={key}>
+        <div class="grid-lines" />
+        <div class="bars" />
+        <div class="m-tooltip" role="status" hidden />
+      </div>
+    </section>)}
+
+    <section class="mt-10">
+      <h2 class="h4 mb-3">What is counted</h2>
+      <dl class="definitions">
+        <dt>Runs</dt>
+        <dd>
+          Version checks made by <code>nextflow run</code> against
+          <a class="link" href="https://www.nextflow.io">nextflow.io</a>. Includes CI and automated runs; runs with
+          <code>NXF_OFFLINE</code> or without internet access are not counted. Only counted from Nextflow 23.09.0-edge
+          (released 11 Sep 2023) onwards, so early months undercount while users upgraded.
+        </dd>
+        <dt>Downloads</dt>
+        <dd>
+          Downloads of Nextflow releases from <a class="link" href="https://www.nextflow.io">nextflow.io</a>. Installs
+          from Conda, Docker images and other sources are not included.
+        </dd>
+      </dl>
+      <p class="tile-sub" id="missing-days" hidden></p>
+      <p class="tile-sub">Data up to <span id="updated"></span> (UTC).</p>
+    </section>
+  </div>
+</Page>
+
+<script>
+  type Series = "runs" | "downloads";
+  type Month = { month: string; downloads: number | null; runs: number | null };
+  type Stats = {
+    updated: string;
+    since: Record<Series, string>;
+    totals: Record<Series, number>;
+    last_30_days: { from: string; to: string } & Record<Series, number>;
+    monthly: Month[];
+    missing_days?: unknown;
+  };
+
+  const full = new Intl.NumberFormat("en-US");
+  const compact = new Intl.NumberFormat("en-US", { notation: "compact", maximumFractionDigits: 1 });
+  const utc = (d: string) => new Date(d.length === 7 ? `${d}-01T00:00:00Z` : `${d}T00:00:00Z`);
+  const fmtDate = (d: string) =>
+    utc(d).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
+  const fmtMonth = (m: string) =>
+    utc(m).toLocaleDateString("en-GB", { month: "long", year: "numeric", timeZone: "UTC" });
+
+  const $ = (sel: string) => document.querySelector<HTMLElement>(sel)!;
+  const setText = (sel: string, text: string) =>
+    document.querySelectorAll<HTMLElement>(sel).forEach((el) => (el.textContent = text));
+
+  function niceStep(max: number, ticks = 4) {
+    const raw = max / ticks;
+    const pow = 10 ** Math.floor(Math.log10(raw));
+    return [1, 2, 2.5, 5, 10].map((m) => m * pow).find((s) => s >= raw)!;
+  }
+
+  function renderChart(series: Series, stats: Stats) {
+    const chart = $(`[data-chart="${series}"]`);
+    const rows = stats.monthly.filter((m) => m[series] !== null) as (Month & Record<Series, number>)[];
+    const step = niceStep(Math.max(...rows.map((r) => r[series])));
+    const top = Math.ceil(Math.max(...rows.map((r) => r[series])) / step) * step;
+    const sinceMonth = stats.since[series].slice(0, 7);
+    const updated = utc(stats.updated);
+    const lastMonthComplete = new Date(updated.getTime() + 86400000).getUTCDate() === 1;
+
+    const grid = chart.querySelector(".grid-lines")!;
+    for (let v = 0; v <= top; v += step) {
+      const line = document.createElement("div");
+      line.style.bottom = `${(v / top) * 100}%`;
+      line.dataset.label = compact.format(v);
+      grid.append(line);
+    }
+
+    const bars = chart.querySelector(".bars")!;
+    const tooltip = chart.querySelector<HTMLElement>(".m-tooltip")!;
+    let hasPartial = false;
+    rows.forEach((row, i) => {
+      const partial =
+        row.month === sinceMonth ||
+        (i === rows.length - 1 && row.month === stats.updated.slice(0, 7) && !lastMonthComplete);
+      hasPartial ||= partial;
+      const note = !partial
+        ? ""
+        : row.month === sinceMonth
+          ? ` (from ${fmtDate(stats.since[series])})`
+          : ` (to ${fmtDate(stats.updated)})`;
+      const col = document.createElement("div");
+      col.className = "m-col";
+      col.tabIndex = 0;
+      col.setAttribute("aria-label", `${fmtMonth(row.month)}: ${full.format(row[series])} ${series}${note}`);
+      if (row.month.endsWith("-01")) col.dataset.year = row.month.slice(0, 4);
+      const bar = document.createElement("div");
+      bar.className = partial ? "m-bar partial" : "m-bar";
+      bar.style.height = `${(row[series] / top) * 100}%`;
+      col.append(bar);
+      const show = () => {
+        tooltip.replaceChildren();
+        const value = document.createElement("strong");
+        value.textContent = full.format(row[series]);
+        tooltip.append(value, ` ${series}`, document.createElement("br"), fmtMonth(row.month) + note);
+        tooltip.hidden = false;
+        const x = col.offsetLeft + col.offsetWidth / 2;
+        tooltip.style.left = `${Math.min(Math.max(x, tooltip.offsetWidth / 2), chart.offsetWidth - tooltip.offsetWidth / 2)}px`;
+      };
+      col.addEventListener("pointerenter", show);
+      col.addEventListener("focus", show);
+      col.addEventListener("pointerleave", () => (tooltip.hidden = true));
+      col.addEventListener("blur", () => (tooltip.hidden = true));
+      bars.append(col);
+    });
+
+    $(`[data-note="${series}"]`).textContent =
+      `Since ${fmtDate(stats.since[series])}.` + (hasPartial ? " Lighter bars are partial months." : "");
+  }
+
+  async function main() {
+    const res = await fetch("/stats/nextflow.json");
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const stats: Stats = await res.json();
+
+    for (const s of ["runs", "downloads"] as Series[]) {
+      setText(`[data-total="${s}"]`, compact.format(stats.totals[s]));
+      setText(`[data-total-sub="${s}"]`, `${full.format(stats.totals[s])} since ${fmtDate(stats.since[s])}`);
+      setText(`[data-recent="${s}"]`, compact.format(stats.last_30_days[s]));
+      renderChart(s, stats);
+    }
+    setText("[data-recent-sub]", `${fmtDate(stats.last_30_days.from)} – ${fmtDate(stats.last_30_days.to)}`);
+    setText("#updated", fmtDate(stats.updated));
+
+    if (stats.missing_days) {
+      const missing = $("#missing-days");
+      missing.textContent = `Some days have no data: ${JSON.stringify(stats.missing_days)}`;
+      missing.hidden = false;
+    }
+
+    $("#stats").removeAttribute("aria-busy");
+  }
+
+  main().catch((err) => {
+    console.error("Failed to load Nextflow stats", err);
+    $("#stats").hidden = true;
+    $("#stats-error").classList.remove("hidden");
+  });
+</script>
+
+<style is:global>
+  #stats {
+    --bar: #0a967b;
+    --surface: #fff;
+    --border: #e5e7eb;
+    --muted: #6b7280;
+  }
+  [data-theme="dark"] #stats {
+    --bar: #0cae8e;
+    --surface: #27252b;
+    --border: rgba(255, 255, 255, 0.1);
+    --muted: #b9b7be;
+  }
+
+  #stats .tiles {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 16px;
+    margin-bottom: 32px;
+  }
+  #stats .tile,
+  #stats .chart-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 20px;
+  }
+  #stats .tile-label {
+    font-size: 14px;
+    color: var(--muted);
+  }
+  #stats .tile-value {
+    font-size: 36px;
+    line-height: 1.2;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+  #stats .tile-sub,
+  #stats .chart-note {
+    font-size: 14px;
+    color: var(--muted);
+  }
+
+  #stats .chart-card {
+    margin-bottom: 24px;
+  }
+  #stats .chart {
+    position: relative;
+    height: 260px;
+    margin: 16px 0 24px 44px;
+  }
+  #stats .grid-lines > div {
+    position: absolute;
+    left: 0;
+    right: 0;
+    border-top: 1px solid var(--border);
+  }
+  #stats .grid-lines > div::before {
+    content: attr(data-label);
+    position: absolute;
+    right: calc(100% + 8px);
+    transform: translateY(-50%);
+    font-size: 12px;
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+  }
+  #stats .bars {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: flex-end;
+    gap: min(2px, 0.3%);
+  }
+  #stats .m-col {
+    position: relative;
+    flex: 1 1 0;
+    height: 100%;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    outline-offset: 2px;
+  }
+  #stats .m-col[data-year]::after {
+    content: attr(data-year);
+    position: absolute;
+    top: calc(100% + 6px);
+    left: 0;
+    font-size: 12px;
+    color: var(--muted);
+  }
+  #stats .m-bar {
+    width: 100%;
+    max-width: 24px;
+    min-height: 1px;
+    background: var(--bar);
+    border-radius: 4px 4px 0 0;
+  }
+  #stats .m-bar.partial {
+    opacity: 0.45;
+  }
+  #stats .m-col:is(:hover, :focus-visible) .m-bar {
+    filter: brightness(1.15);
+  }
+  #stats .m-tooltip {
+    position: absolute;
+    top: -8px;
+    transform: translate(-50%, -100%);
+    padding: 6px 10px;
+    font-size: 13px;
+    line-height: 1.4;
+    white-space: nowrap;
+    background: #160f26;
+    color: #fff;
+    border-radius: 6px;
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  #stats .definitions {
+    display: grid;
+    grid-template-columns: max-content 1fr;
+    gap: 8px 16px;
+    margin-bottom: 12px;
+  }
+  #stats .definitions dt {
+    font-weight: 600;
+  }
+</style>

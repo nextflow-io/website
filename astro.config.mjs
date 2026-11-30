@@ -31,6 +31,8 @@ export default defineConfig({
   compressHTML: true,
   vite: {
     plugins: [tailwindcss()],
+    // The stats JSON is published to the production bucket by a separate job
+    server: { proxy: { "/stats/": { target: "https://www.nextflow.io", changeOrigin: true } } },
   },
   integrations: [
     codeblocks({
