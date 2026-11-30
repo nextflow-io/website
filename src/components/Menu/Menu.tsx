@@ -344,6 +344,11 @@ const Menu = ({}) => {
                     Nextflow Ambassadors
                   </a>
                 </li>
+                <li>
+                  <a href="/stats.html" tabIndex={0}>
+                    Usage statistics
+                  </a>
+                </li>
               </ul>
             </li>
             {isMobile && (
