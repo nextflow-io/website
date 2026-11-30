@@ -1,23 +1,42 @@
 /* Dark theme: active when <html data-theme="dark">, set by the inline script in Layout.astro.
-   Greys match Seqera Platform's dark mode; green accents and buttons match docs.seqera.io.
+   Colours follow the Seqera design foundation tokens; design.md maps each variable to its token.
    Tailwind utilities compile to literal colours with !important, so they are overridden one by one below. */
 
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --dm-bg: #1c1b21;
-  --dm-surface: #27252b;
-  --dm-border: rgba(255, 255, 255, 0.1);
-  --dm-text: #e8e7e9;
-  --dm-muted: #b9b7be;
-  --dm-link: var(--color-nextflow-300);
+
+  /* Seqera foundation primitives used in dark mode */
+  --sq-neutral-10: #fafafb;
+  --sq-neutral-70: #a4a4a9;
+  --sq-neutral-90: #7c7b82;
+  --sq-neutral-130: #3b3a42;
+  --sq-neutral-140: #2d2c33;
+  --sq-neutral-150: #232229;
+  --sq-neutral-160: #1c1b21;
+  --sq-neutral-170: #141318; /* proposed, not in the foundations yet */
+  --sq-dark-brand: #201637;
+
+  /* Decision tokens */
+  --dm-bg: var(--sq-neutral-160); /* Surface/page */
+  --dm-subtle: var(--sq-neutral-150); /* Surface/subtle */
+  --dm-surface: var(--sq-neutral-140); /* Surface/raised: dropdowns, installer */
+  --dm-footer: var(--sq-neutral-170);
+  --dm-border: var(--sq-neutral-130); /* decorative borders and dividers */
+  --dm-border-strong: var(--sq-neutral-90); /* outlines that carry meaning, e.g. secondary buttons */
+  --dm-text: var(--sq-neutral-10); /* Text/default (proposed neutral/10 instead of White) */
+  --dm-muted: var(--sq-neutral-70); /* Text/muted (proposed neutral/70 instead of neutral/50) */
+  --dm-link: var(--color-nextflow-500); /* Text/link */
+  --dm-link-hover: var(--color-nextflow-300);
+  --dm-on-action: var(--sq-dark-brand); /* Text/on-action */
+  --dm-brand: var(--sq-dark-brand);
 
   --color-brand-300-opacity: var(--dm-border);
   --color-brand-900-opacity: var(--dm-border);
   --color-nextflow-300-opacity: rgba(13, 192, 157, 0.07);
-  --color-gray-100: rgba(255, 255, 255, 0.08);
+  --color-gray-100: var(--dm-subtle);
   --color-gray-200: var(--dm-border);
   --nextflow-light-green: var(--color-nextflow-600-opacity);
-  --focus-color: var(--color-nextflow-400);
+  --focus-color: var(--color-nextflow-500); /* Border/focus */
 }
 
 [data-theme="dark"] .light-only,
@@ -58,7 +77,7 @@
 }
 
 [data-theme="dark"] :is(.hover\:text-nextflow-900, .hover\:text-nextflow-1000):hover {
-  color: var(--color-nextflow-200) !important;
+  color: var(--dm-link-hover) !important;
 }
 
 [data-theme="dark"] .text-blue-500 {
@@ -74,7 +93,7 @@
 }
 
 [data-theme="dark"] :is(.bg-gray-100, .hover\:bg-gray-100:hover) {
-  background-color: rgba(255, 255, 255, 0.06) !important;
+  background-color: var(--dm-subtle) !important;
 }
 
 [data-theme="dark"] .bg-nextflow-100 {
@@ -115,7 +134,7 @@
 [data-theme="dark"] .navbar-inverse .navbar-nav > .open > a,
 [data-theme="dark"] .navbar-right a:hover,
 [data-theme="dark"] .theme-toggle:hover {
-  color: #fff;
+  color: var(--color-white); /* Text/default White for the hovered state */
   background-color: transparent;
 }
 
@@ -150,12 +169,24 @@
   background-color: var(--dm-text);
 }
 
-/* Brand-coloured bars blend into the dark page without an edge */
+/* Announcement bar and cookie banner: Dark-brand, with an edge so they don't blend into the page */
 [data-theme="dark"] .bg-brand {
+  background-color: var(--dm-brand) !important;
   box-shadow: 0 0 0 1px var(--dm-border);
 }
 
+/* Cookie banner's accept button: Action/bg with Text/on-action (white on nextflow-600 is 2.3:1) */
+[data-theme="dark"] .bg-brand .bg-nextflow-600 {
+  background-color: var(--color-nextflow-500) !important;
+  color: var(--dm-on-action) !important;
+}
+
+[data-theme="dark"] .bg-brand .bg-nextflow-600:hover {
+  background-color: var(--color-nextflow-400) !important;
+}
+
 [data-theme="dark"] .footer-wrapper {
+  background: var(--dm-footer);
   border-top: 1px solid var(--dm-border);
 }
 
@@ -173,6 +204,7 @@
 /* Homepage installer: its token colours are inline styles */
 
 [data-theme="dark"] .terminal-wrapper {
+  background: var(--dm-surface);
   border-color: var(--dm-border);
 }
 
