@@ -38,6 +38,18 @@ export default defineConfig({
         themes: ["light-plus", "dark-plus"],
         useDarkModeMediaQuery: false,
         themeCssSelector: (theme) => `[data-theme='${theme.type}']`,
+        // Dark code frames sit on the Seqera neutrals instead of VS Code's #1e1e1e; syntax colours stay dark-plus
+        customizeTheme: (theme) => {
+          if (theme.type === "dark") {
+            Object.assign(theme.colors, {
+              "editor.background": "#232229", // Surface/subtle (neutral/150)
+              "tab.activeBackground": "#232229",
+              "editorGroupHeader.tabsBackground": "#1c1b21", // Surface/page (neutral/160)
+              "titleBar.border": "#3b3a42", // neutral/130
+            });
+          }
+          return theme;
+        },
         plugins: [pluginLineNumbers()],
         customCreateRenderer: async (options) => {
           const renderer = await createRenderer(options);
