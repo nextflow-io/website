@@ -4,6 +4,16 @@ import Button from "@components/Button";
 ---
 
 <Page title="Page not found">
+  <script is:inline>
+    // Pages are built as `name.html`, so send `/name` or `/name/` on to `/name.html`.
+    // The new path ends in `.html`, so this can't loop if that page is missing too.
+    (() => {
+      const path = location.pathname.replace(/\/+$/, "");
+      if (path && !/\.[^/]+$/.test(path)) {
+        location.replace(path + ".html" + location.search + location.hash);
+      }
+    })();
+  </script>
   <div class="container container-lg my-auto h-full">
     <div class="h-full flex flex-col items-center my-50 justify-center">
       <div class="not-found">
