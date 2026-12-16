@@ -69,7 +69,7 @@ export default function SeqeraHub() {
                 <div className="flex flex-col h-full">
                   <div className="flex items-center gap-2">
                     <img src={nfcore.src} alt="nf-core" className="w-5 h-5" />
-                    <span className="text-[#160F26] font-semibold text-lg">{pipeline.name}</span>
+                    <span className="text-brand font-semibold text-lg">{pipeline.name}</span>
                   </div>
 
                   <p className=" mt-3 mb-auto text-[14px]">{pipeline.description}</p>
@@ -123,7 +123,7 @@ export default function SeqeraHub() {
               >
                 <div className="flex flex-col h-full">
                   <div className="flex items-center gap-2">
-                    <span className="text-[#160F26] font-semibold text-lg flex items-center">
+                    <span className="text-brand font-semibold text-lg flex items-center">
                       <span className="mr-2">
                         <img src={ContainersIcon.src} alt="nf-core" className="w-5 h-5" />
                       </span>
