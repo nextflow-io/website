@@ -142,6 +142,44 @@ const Menu = ({}) => {
     }
   };
 
+  const toggleTheme = () => {
+    const theme = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+    document.documentElement.dataset.theme = theme;
+    try {
+      localStorage.setItem("theme", theme);
+    } catch {}
+  };
+
+  // Icon is picked by CSS from <html data-theme>, so server and client render the same markup
+  const themeToggle = (
+    <li>
+      <button
+        type="button"
+        className="theme-toggle"
+        onClick={toggleTheme}
+        title="Toggle dark mode"
+        aria-label="Toggle dark mode"
+      >
+        <i className="fa fa-moon-o light-only hidden-xs" aria-hidden="true"></i>
+        <svg
+          className="dark-only hidden-xs"
+          xmlns="http://www.w3.org/2000/svg"
+          width="1em"
+          height="1em"
+          viewBox="0 0 24 24"
+          aria-hidden="true"
+        >
+          <path d="M0 0h24v24H0z" fill="none" />
+          <path
+            fill="currentColor"
+            d="m5.64 17l-.71.71a1 1 0 0 0 0 1.41a1 1 0 0 0 1.41 0l.71-.71A1 1 0 0 0 5.64 17M5 12a1 1 0 0 0-1-1H3a1 1 0 0 0 0 2h1a1 1 0 0 0 1-1m7-7a1 1 0 0 0 1-1V3a1 1 0 0 0-2 0v1a1 1 0 0 0 1 1M5.64 7.05a1 1 0 0 0 .7.29a1 1 0 0 0 .71-.29a1 1 0 0 0 0-1.41l-.71-.71a1 1 0 0 0-1.41 1.41Zm12 .29a1 1 0 0 0 .7-.29l.71-.71a1 1 0 1 0-1.41-1.41l-.64.71a1 1 0 0 0 0 1.41a1 1 0 0 0 .66.29ZM21 11h-1a1 1 0 0 0 0 2h1a1 1 0 0 0 0-2m-9 8a1 1 0 0 0-1 1v1a1 1 0 0 0 2 0v-1a1 1 0 0 0-1-1m6.36-2A1 1 0 0 0 17 18.36l.71.71a1 1 0 0 0 1.41 0a1 1 0 0 0 0-1.41ZM12 6.5a5.5 5.5 0 1 0 5.5 5.5A5.51 5.51 0 0 0 12 6.5m0 9a3.5 3.5 0 1 1 3.5-3.5a3.5 3.5 0 0 1-3.5 3.5"
+          />
+        </svg>
+        <span className="visible-xs">Toggle dark mode</span>
+      </button>
+    </li>
+  );
+
   return (
     <div id="header" ref={headerRef} className={headerClasses} role="navigation">
       <AnnouncementBanner />
@@ -153,7 +191,8 @@ const Menu = ({}) => {
             </div>
           )}
           <a className="navbar-brand max-w-[155px] flex items-center" href="/index.html">
-            <img src="/img/nextflow.svg" title="Nextflow Logo" className="mt-1" />
+            <img src="/img/nextflow.svg" title="Nextflow Logo" className="mt-1 light-only" />
+            <img src="/img/nextflow_darkbg.svg" title="Nextflow Logo" className="mt-1 dark-only" />
           </a>
         </div>
         <div className={`navbar-collapse ${isMenuOpen && isMobile ? "in" : "collapse"}`}>
@@ -359,9 +398,11 @@ const Menu = ({}) => {
                 </a>
               </li>
             )}
+            {isMobile && themeToggle}
           </ul>
           {!isMobile && (
           <ul className="navbar-right">
+            {themeToggle}
             <li className="navbar-right">
               <a href="https://github.com/nextflow-io/nextflow" title="GitHub Repository" tabIndex={0}>
                 <i className="fa fa-github hidden-xs" aria-hidden="true"></i>
