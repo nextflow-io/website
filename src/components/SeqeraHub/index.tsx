@@ -69,7 +69,7 @@ export default function SeqeraHub() {
                 <div className="flex flex-col h-full">
                   <div className="flex items-center gap-2">
                     <img src={nfcore.src} alt="nf-core" className="w-5 h-5" />
-                    <span className="text-blue-500 font-medium text-lg">{pipeline.name}</span>
+                    <span className="text-[#160F26] font-semibold text-lg">{pipeline.name}</span>
                   </div>
 
                   <p className=" mt-3 mb-auto text-[14px]">{pipeline.description}</p>
@@ -77,12 +77,12 @@ export default function SeqeraHub() {
                   <div className="mt-4">
                     <div className="flex flex-wrap gap-2 mb-3">
                       {pipeline.tags.map((tag, tagIndex) => (
-                        <span key={tagIndex} className="bg-blue-100 text-blue-700 px-3 py-1 rounded-full text-xs">
+                        <span key={tagIndex} className="bg-nextflow-100 text-nextflow-900 px-2.5 py-1 rounded-sm text-sm leading-tight">
                           {tag}
                         </span>
                       ))}
                       {pipeline.additionalTags > 0 && (
-                        <span className="text-gray-900 text-sm flex items-center">+ {pipeline.additionalTags} more</span>
+                        <span className="text-nextflow-900 text-sm flex items-center">+ {pipeline.additionalTags} more</span>
                       )}
                     </div>
 
@@ -123,7 +123,7 @@ export default function SeqeraHub() {
               >
                 <div className="flex flex-col h-full">
                   <div className="flex items-center gap-2">
-                    <span className="text-blue-500 font-medium text-lg flex items-center">
+                    <span className="text-[#160F26] font-semibold text-lg flex items-center">
                       <span className="mr-2">
                         <img src={ContainersIcon.src} alt="nf-core" className="w-5 h-5" />
                       </span>
