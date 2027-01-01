@@ -473,6 +473,17 @@ const ambassadors: Ambassador[] = [
     children:
       'Dr. Janan Gawra is a postdoctoral researcher at the <a href="https://www.idaea.csic.es/person/janan-gawra/" target="_blank" >IDAEA-CSIC</a >. He is part of the <a href="https://epiboost.web.ua.pt/?page_id=6445" target="_blank" >EPIBOOST</a> project, studying the epigenetic and gene expression changes in zebrafish and seabass in response to environmental pollutants.',
   },
+    {
+    name: "Joseph Ayobabalola Adegoke",
+    img: "joseph-adegoke.jpg",
+    country: "ng",
+    github: "jgoke1",
+    linkedin: "joseph-adegoke",
+    twitter: "adegokejosef1",
+    title: "Nextflow Ambassador",
+    children:
+      "Joseph is a bioinformatician at the University of Ibadan, Nigeria. He develops reproducible workflows for antimicrobial resistance surveillance and teaches bioinformatics.",
+  },
   {
     name: "Júlia Mir Pedrol",
     img: "juliamirpedrol.png",
